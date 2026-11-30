@@ -1,5 +1,6 @@
 {
   "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsbS7x9boW+Lhms2i9kYbJI7UfY+oFUFCAsynpM5r48YEf0yIieXycaZ0aHhjnQ/0/3kyyQmZgt5uvT/1mnWHWC+f95nsn3wiQo12wU5cPZlnjD58pahkSsTBu+Jd0G2/mL0TBLhmfjYJZa7C/BOTqXFjOW0vi1OUiK4ac21LOssG34zWo9Z3tQAb6Sckq84sCk7+TLsPdtnhrwr14d0IQagrV1STRnlA0JU9YnkJBAXXUx0eTFH97YANKReYBGa32GJuPqohoS57vaPgWmq2lpYY6+GT/ZPwqJLq1WYJ893xqQDS0g1RA34KRukOvx1qWBL7pLBmmNWlCEgRPf+JjQIDAQAB",
   "name"            : "Markdown Viewer",
   "version"         : "5.3",
   "description"     : "Dark Mode • Themes • Autoreload • Mermaid Diagrams • MathJax • ToC • Syntax Highlighting",
