@@ -1,13 +1,13 @@
 
 var heiliaoImages = (() => {
-  var imageHost = 'pic.uforxk.cn'
+  var imageHosts = ['pic.vojggi.cn', 'pic.uforxk.cn']
   var brokenImageSrc = 'about:invalid#heiliao-encrypted-image'
   var objectUrls = {}
   var pendingImages = {}
   var generation = 0
 
   var preprocess = (html) => {
-    if (!/<img[\s>]/i.test(html) || html.indexOf(imageHost) === -1) {
+    if (!/<img[\s>]/i.test(html) || !imageHosts.some((host) => html.includes(host))) {
       return html
     }
 
@@ -22,7 +22,7 @@ var heiliaoImages = (() => {
         return
       }
 
-      if (url.hostname !== imageHost) {
+      if (!imageHosts.includes(url.hostname)) {
         return
       }
 

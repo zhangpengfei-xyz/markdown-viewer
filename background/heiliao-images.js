@@ -1,14 +1,14 @@
 
 md.heiliaoImages = () => {
   var configUrl = 'https://heiliao.com/static/v4/__base/config/app.config.js'
-  var imageHost = 'pic.uforxk.cn'
+  var imageHosts = ['pic.vojggi.cn', 'pic.uforxk.cn']
 
   var paramsCache = null
   var paramsPromise = null
 
   var decrypt = async (imageUrl) => {
     var url = new URL(imageUrl)
-    if (url.protocol !== 'https:' || url.hostname !== imageHost) {
+    if (url.protocol !== 'https:' || !imageHosts.includes(url.hostname)) {
       throw new Error('unsupported Heiliao image URL')
     }
     if (!globalThis.crypto || !globalThis.crypto.subtle) {
