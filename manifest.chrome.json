@@ -56,6 +56,11 @@
         "id": "javbus_image_referer",
         "enabled": true,
         "path": "rules/javbus-image-referer.json"
+      },
+      {
+        "id": "weibo_image_referer",
+        "enabled": true,
+        "path": "rules/weibo-image-referer.json"
       }
     ]
   },
@@ -69,6 +74,7 @@
   "host_permissions": [
     "file:///*",
     "*://www.javbus.com/*",
+    "*://*.sinaimg.cn/*",
     "https://heiliao.com/*",
     "https://pic.vojggi.cn/*",
     "https://pic.uforxk.cn/*"
