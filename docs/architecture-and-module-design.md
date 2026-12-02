@@ -65,9 +65,10 @@ sequenceDiagram
   Detect->>Tab: executeScript 读取 location、contentType、loaded
   Detect->>Storage: 读取 origins/header/path/match 配置
   Detect->>Detect: 匹配 Content-Type 与 URL 正则
-  Detect->>Inject: detect 成功后注入
-  Inject->>Tab: 注入 args、CSS、vendor、content scripts
-  Tab->>Content: content/index.js mount 页面
+  Detect->>Inject: inject(tabId, documentId)
+  Inject->>Tab: 检查 pre 与 args，同步写入配置
+  Inject->>Tab: 按顺序注入 CSS、vendor 和内容脚本
+  Tab->>Content: 编译原文并完成 HTML 后处理，再 mount 页面
 ```
 
 检测逻辑基于两组条件：
@@ -87,7 +88,7 @@ sequenceDiagram
   participant Compiler as active compiler
   participant DOM as Browser DOM
 
-  Content->>Content: 读取页面 pre.innerText
+  Content->>Content: 读取页面 pre.textContent
   Content->>Content: 解析 frontmatter 标题并剥离 frontmatter
   Content->>Messages: message=markdown, markdown
   Messages->>Math: 可选 tokenize math
@@ -101,6 +102,8 @@ sequenceDiagram
 ```
 
 当前 Markdown 编译发生在后台服务中，内容脚本只负责 DOM、主题和后处理。这一设计让编译器和第三方解析库集中在后台侧，页面侧只拿最终 HTML。
+
+首轮 `render` 完成编译和 HTML 后处理后调用 `mount`；后续更新复用 `render` 并调用 `m.redraw`。挂载前保留原始 `<pre>` 可见，注入失败或编译消息通道报错时不清空正文，错误记录在控制台。初始化失败后刷新页面重试。
 
 ## 4. 核心模块设计
 
@@ -196,7 +199,7 @@ origin 匹配顺序大致为：
 5. 任意协议 + 通配子域
 6. `*://*`
 
-检测成功后调用 `inject(tabId)`。
+检测成功后调用 `inject(tabId, documentId)`，传入检测结果所属的文档标识。
 
 ### 4.4 注入模块
 
@@ -204,7 +207,7 @@ origin 匹配顺序大致为：
 
 职责：
 
-- 把当前配置作为 `args` 注入目标页面。
+- 同步检查 `<pre>` 和 `window.args`；缺少原文节点或已设置配置时退出，否则将当前配置写入 `window.args`。
 - 插入内容 CSS：`content/index.css`、`content/themes.css`。
 - 按功能开关注入运行时依赖：
   - 基础渲染：`mithril.min.js`、`content/index.js`、`content/scroll.js`
@@ -215,6 +218,8 @@ origin 匹配顺序大致为：
   - 自动刷新：`content/autoreload.js`
 
 该模块是后台与页面的边界。它不做渲染，只负责把渲染所需的配置和脚本放进目标页面。
+
+配置、CSS、内容脚本按顺序注入。`args` 同时作为文档的初始化标记，防止并发或重复注入重置页面状态。浏览器返回 `documentId` 时，所有步骤绑定该文档，避免导航后注入新文档；否则按 `tabId` 定位。注入失败由调用方记录错误。
 
 ### 4.5 消息总线
 
