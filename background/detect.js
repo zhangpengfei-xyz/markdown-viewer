@@ -70,7 +70,7 @@ md.detect = ({storage: {state}, inject}) => {
               chrome.tabs.reload(id)
             }
             else {
-              inject(id)
+              inject({tabId: id, documentIds: [res[0].documentId]}).catch(console.error)
             }
           }
         })

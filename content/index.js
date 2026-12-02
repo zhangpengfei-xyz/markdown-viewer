@@ -122,13 +122,17 @@ var update = (update) => {
   }
 }
 
-var render = (md) => {
+var render = (md, done = m.redraw) => {
   state.markdown = md
   chrome.runtime.sendMessage({
     message: 'markdown',
     compiler: state.compiler,
     markdown: frontmatter(state.markdown)
   }, (res) => {
+    if (chrome.runtime.lastError) {
+      console.error(chrome.runtime.lastError.message)
+      return
+    }
     if (typeof heiliaoImages !== 'undefined') {
       heiliaoImages.reset()
     }
@@ -149,19 +153,14 @@ var render = (md) => {
     if (typeof heiliaoImages !== 'undefined') {
       state.html = heiliaoImages.preprocess(state.html)
     }
-    m.redraw()
+    done()
   })
 }
 
 function mount () {
-  $('pre').style.display = 'none'
-  var md = $('pre').innerText
   favicon()
 
   m.mount($('body'), {
-    oninit: () => {
-      render(md)
-    },
     view: () => {
       var dom = []
 
@@ -278,13 +277,13 @@ var _escape = (str) =>
   }[tag] || tag))
 
 if (document.readyState === 'complete') {
-  mount()
+  render($('pre').textContent, mount)
 }
 else {
   var timeout = setInterval(() => {
     if (document.readyState === 'complete') {
       clearInterval(timeout)
-      mount()
+      render($('pre').textContent, mount)
     }
   }, 0)
 }
